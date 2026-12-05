@@ -114,6 +114,49 @@ function usuario_actualizar(string $documento, array $datos): bool
     ]);
 }
 
+function usuario_actualizar_completo(string $documento, array $datos, ?string $hash = null): bool
+{
+    $pdo = (new database())->conectar();
+
+    try {
+        $pdo->beginTransaction();
+
+        $sql = 'UPDATE usuario
+                SET nombres_aprendiz = :nombres,
+                    correo_apre = :correo,
+                    tel_apre = :telefono,
+                    id_rol = :rol,
+                    estado_apre = :estado,
+                    ficha = :ficha
+                WHERE documento = :documento';
+
+        $pdo->prepare($sql)->execute([
+            'documento' => $documento,
+            'nombres'   => $datos['nombres_aprendiz'],
+            'correo'    => $datos['correo_apre'],
+            'telefono'  => $datos['tel_apre'],
+            'rol'       => usuario_resolver_rol($datos['id_rol']),
+            'estado'    => $datos['estado_apre'],
+            'ficha'     => $datos['ficha'],
+        ]);
+
+        if ($hash !== null) {
+            $stmt = $pdo->prepare('UPDATE usuario SET contrasena_hash = :hash WHERE documento = :documento');
+            $stmt->execute(['hash' => $hash, 'documento' => $documento]);
+        }
+
+        $pdo->commit();
+
+        return true;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $e;
+    }
+}
+
 function usuario_actualizar_contrasena(string $documento, string $hash): bool
 {
     $pdo = (new database())->conectar();

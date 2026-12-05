@@ -31,6 +31,15 @@ function beneficios_validar(array $datos): array
         $errores[] = 'El valor debe ser numérico.';
     }
 
+    $fechaFin = $datos['fecha_fin'] ?? '';
+    $fecha = DateTime::createFromFormat('Y-m-d', (string) $fechaFin);
+
+    if ($fechaFin === '') {
+        $errores[] = 'La fecha de fin es obligatoria.';
+    } elseif ($fecha === false || $fecha->format('Y-m-d') !== $fechaFin) {
+        $errores[] = 'La fecha de fin no es válida.';
+    }
+
     return $errores;
 }
 
@@ -70,7 +79,7 @@ function beneficios_procesar_importacion()
     $cabecera = fgetcsv($handle);
     $cabecera = array_map(fn($c) => strtolower(trim((string) $c)), $cabecera ?: []);
 
-    $requeridas = ['tipo_beneficio', 'cupos_benef'];
+    $requeridas = ['tipo_beneficio', 'cupos_benef', 'fecha_fin'];
     $faltantes = array_diff($requeridas, $cabecera);
 
     if (!empty($faltantes)) {
@@ -100,6 +109,7 @@ function beneficios_procesar_importacion()
             'cupos_benef'      => trim((string) ($registro['cupos_benef'] ?? '')),
             'valor_bene'       => trim((string) ($registro['valor_bene'] ?? '')),
             'condiciones'      => trim((string) ($registro['condiciones'] ?? '')),
+            'fecha_fin'        => trim((string) ($registro['fecha_fin'] ?? '')),
         ];
 
         if ($beneficio['estado_beneficio'] === '') {
@@ -109,6 +119,10 @@ function beneficios_procesar_importacion()
         $erroresFila = beneficios_validar($beneficio);
         if (!empty($erroresFila)) {
             $errores[] = "Fila $fila: " . implode(' ', $erroresFila);
+            continue;
+        }
+        if (beneficio_existe_duplicado($beneficio)) {
+            $errores[] = "Fila $fila: ya existe un beneficio con los mismos datos.";
             continue;
         }
 
@@ -145,6 +159,7 @@ function beneficios_editar()
         'cupos_benef'      => $beneficio['cupos_benef'],
         'valor_bene'       => $beneficio['valor_bene'] ?? '',
         'condiciones'      => $beneficio['condiciones'] ?? '',
+        'fecha_fin'        => $beneficio['fecha_fin'] ?? '',
     ];
     $errores = [];
     $tipos = beneficio_tipos();
@@ -170,6 +185,7 @@ function beneficios_actualizar()
         'cupos_benef'      => trim($_POST['cupos_benef'] ?? ''),
         'valor_bene'       => trim($_POST['valor_bene'] ?? ''),
         'condiciones'      => trim($_POST['condiciones'] ?? ''),
+        'fecha_fin'        => trim($_POST['fecha_fin'] ?? ''),
     ];
 
     $errores = beneficios_validar($valores);

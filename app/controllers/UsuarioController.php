@@ -58,11 +58,6 @@ function usuarios_validar(array $datos, bool $esEdicion = false): array
         }
     }
 
-    $rolesValidos = array_column(usuario_roles(), 'id_rol');
-    if (!in_array((int) $datos['id_rol'], $rolesValidos, true)) {
-        $errores[] = 'El rol seleccionado no es válido.';
-    }
-
     if (!in_array($datos['estado_apre'], usuarios_estados(), true)) {
         $errores[] = 'El estado académico no es válido.';
     }
@@ -112,7 +107,7 @@ function usuarios_guardar()
         'nombres_aprendiz' => trim($_POST['nombres_aprendiz'] ?? ''),
         'correo_apre'      => trim($_POST['correo_apre'] ?? ''),
         'tel_apre'         => trim($_POST['tel_apre'] ?? ''),
-        'id_rol'           => trim($_POST['id_rol'] ?? ''),
+        'id_rol'           => 'Aprendiz',
         'estado_apre'      => usuarios_normalizar_estado($_POST['estado_apre'] ?? ''),
         'ficha'            => trim($_POST['ficha'] ?? ''),
         'contrasena'       => (string) ($_POST['contrasena'] ?? ''),
@@ -177,7 +172,7 @@ function usuarios_actualizar()
         'nombres_aprendiz' => trim($_POST['nombres_aprendiz'] ?? ''),
         'correo_apre'      => trim($_POST['correo_apre'] ?? ''),
         'tel_apre'         => trim($_POST['tel_apre'] ?? ''),
-        'id_rol'           => trim($_POST['id_rol'] ?? ''),
+        'id_rol'           => 'Aprendiz',
         'estado_apre'      => usuarios_normalizar_estado($_POST['estado_apre'] ?? ''),
         'ficha'            => trim($_POST['ficha'] ?? ''),
         'contrasena'       => (string) ($_POST['contrasena'] ?? ''),
@@ -185,27 +180,22 @@ function usuarios_actualizar()
 
     $errores = usuarios_validar($valores, true);
 
+    if (empty($errores) && $valores['contrasena'] !== '' && mb_strlen($valores['contrasena']) < 6) {
+        $errores[] = 'La nueva contraseña debe tener al menos 6 caracteres.';
+    }
+
     if (empty($errores)) {
         try {
-            usuario_actualizar($documento, $valores);
+            $hash = $valores['contrasena'] !== ''
+                ? password_hash($valores['contrasena'], PASSWORD_DEFAULT)
+                : null;
 
-            if ($valores['contrasena'] !== '') {
-                if (mb_strlen($valores['contrasena']) < 6) {
-                    $errores[] = 'La nueva contraseña debe tener al menos 6 caracteres.';
-                } else {
-                    usuario_actualizar_contrasena(
-                        $documento,
-                        password_hash($valores['contrasena'], PASSWORD_DEFAULT)
-                    );
-                }
-            }
+            usuario_actualizar_completo($documento, $valores, $hash);
 
-            if (empty($errores)) {
-                $_SESSION['flash_ok'] = 'Usuario actualizado correctamente.';
-                header('Location: index.php?ruta=usuarios');
-                exit;
-            }
-        } catch (PDOException $e) {
+            $_SESSION['flash_ok'] = 'Usuario actualizado correctamente.';
+            header('Location: index.php?ruta=usuarios');
+            exit;
+        } catch (Throwable $e) {
             $errores[] = 'No se pudo actualizar: ' . $e->getMessage();
         }
     }
@@ -261,7 +251,7 @@ function usuarios_procesar_importacion()
     $cabecera = fgetcsv($handle);
     $cabecera = array_map(fn($c) => strtolower(trim((string) $c)), $cabecera ?: []);
 
-    $requeridas = ['documento', 'nombres_aprendiz', 'correo_apre', 'tel_apre', 'id_rol', 'estado_apre', 'ficha'];
+    $requeridas = ['documento', 'nombres_aprendiz', 'correo_apre', 'tel_apre', 'estado_apre', 'ficha'];
     $faltantes = array_diff($requeridas, $cabecera);
 
     if (!empty($faltantes)) {
@@ -289,12 +279,12 @@ function usuarios_procesar_importacion()
         $nombres = trim((string) ($registro['nombres_aprendiz'] ?? ''));
         $correo = trim((string) ($registro['correo_apre'] ?? ''));
         $telefono = trim((string) ($registro['tel_apre'] ?? ''));
-        $rol = trim((string) ($registro['id_rol'] ?? ''));
+        $rol = 'Aprendiz';
         $estado = usuarios_normalizar_estado((string) ($registro['estado_apre'] ?? ''));
         $ficha = trim((string) ($registro['ficha'] ?? ''));
         $contrasena = trim((string) ($registro['contrasena'] ?? '')) ?: $documento;
 
-        if ($documento === '' || $nombres === '' || $correo === '' || $rol === '' || $ficha === '') {
+        if ($documento === '' || $nombres === '' || $correo === '' || $ficha === '') {
             $errores[] = "Fila $fila: faltan datos obligatorios.";
             continue;
         }
@@ -308,6 +298,18 @@ function usuarios_procesar_importacion()
         }
         if (formacion_find($ficha) === null) {
             $errores[] = "Fila $fila: la ficha $ficha no existe.";
+            continue;
+        }
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $errores[] = "Fila $fila: el correo no es válido.";
+            continue;
+        }
+        if (!in_array($estado, usuarios_estados(), true)) {
+            $errores[] = "Fila $fila: el estado académico no es válido.";
+            continue;
+        }
+        if (mb_strlen($contrasena) < 6) {
+            $errores[] = "Fila $fila: la contraseña debe tener al menos 6 caracteres.";
             continue;
         }
 

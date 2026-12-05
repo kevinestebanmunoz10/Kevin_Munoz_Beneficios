@@ -39,19 +39,32 @@ function postulaciones_guardar_pdf(array $archivo): array
         return ['El archivo no es un PDF válido.', null, null];
     }
 
-    $directorio = __DIR__ . '/../../uploads';
+    $directorio = __DIR__ . '/../../otros/uploads';
     if (!is_dir($directorio) && !mkdir($directorio, 0777, true) && !is_dir($directorio)) {
         return ['No se pudo crear la carpeta de cargas.', null, null];
     }
 
-    $nombre = 'postulacion_' . uniqid('', true) . '.pdf';
-    $destino = $directorio . DIRECTORY_SEPARATOR . $nombre;
+    $nombreOriginal = trim(basename((string) $archivo['name']));
+    if ($nombreOriginal === '') {
+        $nombreOriginal = 'soporte.pdf';
+    }
+    $nombreOriginal = mb_substr($nombreOriginal, 0, 255);
+
+    $base = pathinfo($nombreOriginal, PATHINFO_FILENAME);
+    $base = trim((string) preg_replace('/[^A-Za-z0-9_-]+/u', '_', $base), '_');
+    if ($base === '') {
+        $base = 'soporte';
+    }
+    $base = mb_substr($base, 0, 100);
+
+    $nombreDisco = $base . '_' . uniqid('', true) . '.pdf';
+    $destino = $directorio . DIRECTORY_SEPARATOR . $nombreDisco;
 
     if (!move_uploaded_file($archivo['tmp_name'], $destino)) {
         return ['No se pudo guardar el archivo.', null, null];
     }
 
-    return [null, $nombre, 'uploads/' . $nombre];
+    return [null, $nombreOriginal, 'otros/uploads/' . $nombreDisco];
 }
 
 function postulaciones_index()
@@ -59,16 +72,6 @@ function postulaciones_index()
     $postulaciones = postulacion_all();
     $pendientes = postulacion_pendientes();
     require __DIR__ . '/../views/postulaciones/index.php';
-}
-
-function postulaciones_crear()
-{
-    $aprendices = usuario_all();
-    $beneficios = beneficio_disponibles();
-    $errores = [];
-    $valores = ['documento' => '', 'id_benef' => ''];
-
-    require __DIR__ . '/../views/postulaciones/form.php';
 }
 
 function postulaciones_guardar()
@@ -82,7 +85,7 @@ function postulaciones_guardar()
     $aprendiz = usuario_find($valores['documento']);
 
     if ($aprendiz === null) {
-        $errores[] = 'Debes seleccionar un aprendiz válido.';
+        $errores[] = 'El documento no corresponde a un aprendiz registrado.';
     } elseif ($aprendiz['estado_apre'] !== 'En formación') {
         $errores[] = 'Solo los aprendices en formación pueden postularse.';
     }
@@ -90,7 +93,9 @@ function postulaciones_guardar()
     $beneficio = $valores['id_benef'] !== '' ? beneficio_find((int) $valores['id_benef']) : null;
 
     if ($beneficio === null) {
-        $errores[] = 'Debes seleccionar un beneficio válido.';
+        $errores[] = 'El beneficio seleccionado no existe.';
+    } elseif ($beneficio['nombre_estado'] === 'Finalizado') {
+        $errores[] = 'El beneficio está finalizado y no acepta postulaciones.';
     } elseif ($beneficio['nombre_estado'] !== 'Disponible') {
         $errores[] = 'El beneficio no está disponible.';
     } elseif ((int) $beneficio['cupos_disponibles'] <= 0) {
@@ -101,9 +106,11 @@ function postulaciones_guardar()
         $errores[] = 'El aprendiz ya tiene una postulación pendiente para este beneficio.';
     }
 
-    [$errorPdf, $nombreArchivo, $rutaArchivo] = postulaciones_guardar_pdf($_FILES['soporte'] ?? []);
-    if ($errorPdf !== null) {
-        $errores[] = $errorPdf;
+    if (empty($errores)) {
+        [$errorPdf, $nombreArchivo, $rutaArchivo] = postulaciones_guardar_pdf($_FILES['soporte'] ?? []);
+        if ($errorPdf !== null) {
+            $errores[] = $errorPdf;
+        }
     }
 
     if (empty($errores)) {
@@ -116,17 +123,17 @@ function postulaciones_guardar()
             ]);
 
             $_SESSION['flash_ok'] = 'Postulación registrada correctamente.';
-            header('Location: index.php?ruta=postulaciones');
+            header('Location: index.php?ruta=home#postulacion');
             exit;
         } catch (PDOException $e) {
             $errores[] = 'No se pudo registrar: ' . $e->getMessage();
         }
     }
 
-    $aprendices = usuario_all();
-    $beneficios = beneficio_disponibles();
-
-    require __DIR__ . '/../views/postulaciones/form.php';
+    $_SESSION['postulacion_errores'] = $errores;
+    $_SESSION['postulacion_valores'] = $valores;
+    header('Location: index.php?ruta=home#postulacion');
+    exit;
 }
 
 function postulaciones_ver()
@@ -180,8 +187,30 @@ function postulaciones_rechazar()
 
 function postulaciones_eliminar()
 {
+    $id = (int) ($_POST['id_postulacion'] ?? 0);
+    $postulacion = postulacion_find($id);
+
+    if ($postulacion === null) {
+        $_SESSION['flash_error'] = 'La postulación no existe.';
+        header('Location: index.php?ruta=postulaciones');
+        exit;
+    }
+
     try {
-        postulacion_eliminar((int) ($_POST['id_postulacion'] ?? 0));
+        postulacion_eliminar($id);
+
+        $ruta = $postulacion['ruta_archivo'] ?? '';
+        if ($ruta !== '') {
+            $base = realpath(__DIR__ . '/../../otros/uploads');
+            $archivo = realpath(__DIR__ . '/../../' . $ruta);
+
+            if ($base !== false && $archivo !== false
+                && str_starts_with($archivo, $base . DIRECTORY_SEPARATOR)
+                && is_file($archivo)) {
+                @unlink($archivo);
+            }
+        }
+
         $_SESSION['flash_ok'] = 'Postulación eliminada.';
     } catch (PDOException $e) {
         $_SESSION['flash_error'] = 'No se puede eliminar: tiene una asignación asociada.';

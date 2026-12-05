@@ -222,7 +222,7 @@ function postulacion_aprobar(int $id, ?string $revisor): array
                     INNER JOIN postulacion p2 ON p2.id_postulacion = a.id_postulacion
                     WHERE p2.id_benef = b.id_benef AND a.estado = \'Activa\'
                 ), 0) AS disponibles,
-                e.nombre_estado
+                e.nombre_estado, b.fecha_fin
                 FROM beneficios b
                 INNER JOIN estado_beneficio e ON e.id_estado_benef = b.id_estado_benef
                 WHERE b.id_benef = :id';
@@ -243,16 +243,21 @@ function postulacion_aprobar(int $id, ?string $revisor): array
 
         $sql = 'UPDATE asignacion a
                 INNER JOIN postulacion p ON p.id_postulacion = a.id_postulacion
-                SET a.estado = \'Finalizada\', a.fecha_fin = CURDATE()
+                INNER JOIN beneficios b ON b.id_benef = p.id_benef
+                SET a.estado = \'Finalizada\',
+                    a.fecha_fin = COALESCE(a.fecha_fin, b.fecha_fin, CURDATE())
                 WHERE p.documento = :documento AND a.estado = \'Activa\'';
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute(['documento' => $postulacion['documento']]);
 
         $sql = 'INSERT INTO asignacion (id_postulacion, fecha_inicio, fecha_fin, estado)
-                VALUES (:postulacion, CURDATE(), NULL, \'Activa\')';
+                VALUES (:postulacion, CURDATE(), :fecha_fin, \'Activa\')';
 
-        $pdo->prepare($sql)->execute(['postulacion' => $id]);
+        $pdo->prepare($sql)->execute([
+            'postulacion' => $id,
+            'fecha_fin'   => $beneficio['fecha_fin'],
+        ]);
 
         $stmt = $pdo->prepare('SELECT id_estado_solicitud FROM estado_solicitud WHERE nombre_estado = :n');
         $stmt->execute(['n' => 'Aprobada']);

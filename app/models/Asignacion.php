@@ -58,16 +58,17 @@ function asignacion_activa_por_aprendiz(string $documento): ?array
     return $row ?: null;
 }
 
-function asignacion_crear(int $idPostulacion, string $fechaInicio): int
+function asignacion_crear(int $idPostulacion, string $fechaInicio, ?string $fechaFin = null): int
 {
     $pdo = (new database())->conectar();
 
     $sql = 'INSERT INTO asignacion (id_postulacion, fecha_inicio, fecha_fin, estado)
-            VALUES (:postulacion, :fecha_inicio, NULL, \'Activa\')';
+            VALUES (:postulacion, :fecha_inicio, :fecha_fin, \'Activa\')';
 
     $pdo->prepare($sql)->execute([
         'postulacion'  => $idPostulacion,
         'fecha_inicio' => $fechaInicio,
+        'fecha_fin'    => $fechaFin,
     ]);
 
     return (int) $pdo->lastInsertId();
@@ -110,3 +111,4 @@ function asignacion_activa_por_beneficio(int $idBeneficio): int
 
     return (int) $stmt->fetchColumn();
 }
+

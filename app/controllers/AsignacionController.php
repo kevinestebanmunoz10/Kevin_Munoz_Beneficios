@@ -7,6 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Asignacion.php';
+require_once __DIR__ . '/../models/Beneficio.php';
 
 function asignaciones_index()
 {
@@ -25,7 +26,9 @@ function asignaciones_finalizar()
         $_SESSION['flash_error'] = 'Solo se pueden finalizar asignaciones activas.';
     } else {
         try {
-            asignacion_finalizar($id, date('Y-m-d'));
+            $beneficio = beneficio_find((int) $asignacion['id_benef']);
+            $fechaFin = $beneficio['fecha_fin'] ?? $asignacion['fecha_fin'] ?? date('Y-m-d');
+            asignacion_finalizar($id, $fechaFin);
             $_SESSION['flash_ok'] = 'Asignación finalizada.';
         } catch (PDOException $e) {
             $_SESSION['flash_error'] = 'No se pudo finalizar: ' . $e->getMessage();
