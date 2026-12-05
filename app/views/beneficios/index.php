@@ -12,7 +12,10 @@ if (!empty($_SESSION['import_resumen'])) {
 <!-- Cabecera del listado y acceso a la importación CSV. -->
 <div class="cabecera-seccion">
     <h1>Beneficios</h1>
-    <a class="boton" href="index.php?ruta=beneficios/importar">Importar CSV</a>
+    <div class="acciones">
+        <a class="boton" href="index.php?ruta=beneficios/crear">Nuevo beneficio</a>
+        <a class="boton boton-secundario" href="index.php?ruta=beneficios/importar">Importar CSV</a>
+    </div>
 </div>
 
 <!-- Muestra el total importado y los errores encontrados por fila. -->

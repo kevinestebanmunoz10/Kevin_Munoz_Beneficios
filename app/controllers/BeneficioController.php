@@ -62,6 +62,61 @@ function beneficios_importar()
     require __DIR__ . '/../views/beneficios/importar.php';
 }
 
+function beneficios_crear()
+{
+    // Prepara un beneficio vacío para el registro manual.
+    $beneficio = null;
+    $valores = [
+        'tipo_beneficio'   => '',
+        'estado_beneficio' => 'Disponible',
+        'cupos_benef'      => '',
+        'valor_bene'       => '',
+        'condiciones'      => '',
+        'fecha_fin'        => '',
+    ];
+    $errores = [];
+    $tipos = beneficio_tipos();
+    $estados = beneficio_estados();
+
+    require __DIR__ . '/../views/beneficios/form.php';
+}
+
+function beneficios_guardar()
+{
+    // Recibe y valida los datos antes de crear un beneficio manualmente.
+    $valores = [
+        'tipo_beneficio'   => trim($_POST['tipo_beneficio'] ?? ''),
+        'estado_beneficio' => trim($_POST['estado_beneficio'] ?? ''),
+        'cupos_benef'      => trim($_POST['cupos_benef'] ?? ''),
+        'valor_bene'       => trim($_POST['valor_bene'] ?? ''),
+        'condiciones'      => trim($_POST['condiciones'] ?? ''),
+        'fecha_fin'        => trim($_POST['fecha_fin'] ?? ''),
+    ];
+
+    $errores = beneficios_validar($valores);
+
+    if (empty($errores) && beneficio_existe_duplicado($valores)) {
+        $errores[] = 'Ya existe un beneficio con los mismos datos.';
+    }
+
+    if (empty($errores)) {
+        try {
+            beneficio_crear($valores);
+            $_SESSION['flash_ok'] = 'Beneficio creado correctamente.';
+            header('Location: index.php?ruta=beneficios');
+            exit;
+        } catch (PDOException $e) {
+            $errores[] = 'No se pudo guardar: ' . $e->getMessage();
+        }
+    }
+
+    $beneficio = null;
+    $tipos = beneficio_tipos();
+    $estados = beneficio_estados();
+
+    require __DIR__ . '/../views/beneficios/form.php';
+}
+
 function beneficios_procesar_importacion()
 {
     // Verifica el archivo CSV y procesa cada beneficio de forma independiente.

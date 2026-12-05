@@ -52,7 +52,7 @@ $modulos = [
     'beneficios' => [
         'archivo'  => 'BeneficioController.php',
         'prefijo'  => 'beneficios',
-        'acciones' => ['index', 'editar', 'actualizar', 'eliminar', 'importar', 'procesar_importacion'],
+        'acciones' => ['index', 'crear', 'guardar', 'editar', 'actualizar', 'eliminar', 'importar', 'procesar_importacion'],
     ],
     'postulaciones' => [
         'archivo'  => 'PostulacionController.php',

@@ -1,9 +1,10 @@
 <?php
-// Formulario para editar los datos de un beneficio existente.
-$titulo = 'Editar beneficio';
+// Formulario compartido para crear o modificar un beneficio.
+$esEdicion = $beneficio !== null;
+$titulo = $esEdicion ? 'Editar beneficio' : 'Nuevo beneficio';
 require __DIR__ . '/../layouts/header.php';
 ?>
-<h1>Editar beneficio</h1>
+<h1><?= e($titulo) ?></h1>
 
 <!-- Lista los errores de validación para que puedan corregirse. -->
 <?php if (!empty($errores)): ?>
@@ -17,20 +18,22 @@ require __DIR__ . '/../layouts/header.php';
 <?php endif; ?>
 
 <!-- Envía al controlador los campos editables del beneficio. -->
-<form class="formulario" method="post" action="index.php?ruta=beneficios/actualizar">
+<form class="formulario" method="post" action="index.php?ruta=beneficios/<?= $esEdicion ? 'actualizar' : 'guardar' ?>">
     <?= csrf_campo() ?>
-    <input type="hidden" name="id_benef" value="<?= e($id) ?>">
+    <?php if ($esEdicion): ?>
+        <input type="hidden" name="id_benef" value="<?= e($id) ?>">
+    <?php endif; ?>
     <!-- Permite elegir un tipo existente para el beneficio. -->
     <label>
         Tipo de beneficio
-        <select name="tipo_beneficio" required>
-            <option value="">Seleccione un tipo</option>
+        <input type="text" name="tipo_beneficio" list="tipos-beneficio"
+               value="<?= e($valores['tipo_beneficio']) ?>"
+               placeholder="Seleccione o escriba un tipo" required>
+        <datalist id="tipos-beneficio">
             <?php foreach ($tipos as $tipo): ?>
-                <option value="<?= e($tipo['nombre_tipo']) ?>" <?= $valores['tipo_beneficio'] === $tipo['nombre_tipo'] ? 'selected' : '' ?>>
-                    <?= e($tipo['nombre_tipo']) ?>
-                </option>
+                <option value="<?= e($tipo['nombre_tipo']) ?>">
             <?php endforeach; ?>
-        </select>
+        </datalist>
     </label>
     <!-- Permite seleccionar el estado actual del beneficio. -->
     <label>
