@@ -1,0 +1,11 @@
+tipo_beneficio,estado_beneficio,cupos_benef,valor_bene,condiciones,fecha_fin
+Alimentación,Disponible,20,150000,"Estar matriculado y asistir al 80% de las sesiones",2026-12-31
+Transporte,Disponible,15,80000,"Residir a más de 5 km del centro de formación",2026-12-31
+Kit de formación,Disponible,10,120000,"Entregar al inicio del programa",2027-06-30
+Auxilio económico,Disponible,5,300000,"Promedio académico superior a 4.0",2026-12-31
+Bicicleta,Disponible,3,450000,"No tener otro medio de transporte",2027-06-30
+Computador portátil,Disponible,2,1500000,"Uso exclusivo para actividades académicas",2027-12-31
+Elementos de protección,Disponible,25,60000,"Asistir a prácticas de formación",2026-12-31
+Apoyo de sostenimiento,Disponible,8,200000,"Demostrar situación socioeconómica vulnerable",2026-12-31
+Seguro de vida,Disponible,50,25000,"Estar activo en el programa de formación",2027-12-31
+Dotación,Agotado,0,90000,"Solicitud cerrada por falta de cupos",2026-10-31
