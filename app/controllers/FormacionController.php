@@ -11,11 +11,14 @@ require_once __DIR__ . '/../models/Formacion.php';
 // Valida los datos del formulario
 function formaciones_validar(array $datos): array
 {
+    // Reúne las omisiones detectadas para mostrarlas en una sola respuesta.
     $errores = [];
 
+    // Exige la ficha que identifica a la formación.
     if ($datos['ficha_forma'] === '') {
         $errores[] = 'El número de ficha es obligatorio.';
     }
+    // Exige los datos descriptivos y de organización del programa.
     if ($datos['nom_forma'] === '') {
         $errores[] = 'El nombre de la formación es obligatorio.';
     }
@@ -34,12 +37,14 @@ function formaciones_validar(array $datos): array
 
 function formaciones_index()
 {
+    // Obtiene las formaciones registradas para mostrarlas en la vista.
     $formaciones = formacion_all();
     require __DIR__ . '/../views/formaciones/index.php';
 }
 
 function formaciones_crear()
 {
+    // Prepara un formulario vacío con las opciones existentes.
     $formacion = null;
     $valores = [
         'ficha_forma' => '',
@@ -57,6 +62,7 @@ function formaciones_crear()
 
 function formaciones_guardar()
 {
+    // Recibe y valida los datos antes de crear una formación.
     $valores = [
         'ficha_forma' => trim($_POST['ficha_forma'] ?? ''),
         'nom_forma'   => trim($_POST['nom_forma'] ?? ''),
@@ -65,10 +71,12 @@ function formaciones_guardar()
         'ambiente'    => trim($_POST['ambiente'] ?? ''),
     ];
 
+    // Detiene la escritura si falta algún campo requerido.
     $errores = formaciones_validar($valores);
 
     if (empty($errores)) {
         try {
+            // Crea la formación y comunica el resultado mediante un mensaje temporal.
             formacion_crear($valores);
             $_SESSION['flash_ok'] = 'Formación creada correctamente.';
             header('Location: index.php?ruta=formaciones');
@@ -89,6 +97,7 @@ function formaciones_guardar()
 
 function formaciones_editar()
 {
+    // Busca la formación seleccionada y carga sus datos para edición.
     $formacion = formacion_find((string) ($_GET['ficha'] ?? ''));
 
     if ($formacion === null) {
@@ -113,6 +122,7 @@ function formaciones_editar()
 
 function formaciones_actualizar()
 {
+    // Valida y guarda los cambios de una formación existente.
     $ficha = trim($_POST['ficha_forma'] ?? '');
     $formacion = formacion_find($ficha);
 
@@ -130,6 +140,7 @@ function formaciones_actualizar()
         'ambiente'    => trim($_POST['ambiente'] ?? ''),
     ];
 
+    // Valida los cambios antes de actualizar la ficha existente.
     $errores = formaciones_validar($valores);
 
     if (empty($errores)) {
@@ -151,6 +162,7 @@ function formaciones_actualizar()
 
 function formaciones_eliminar()
 {
+    // Elimina una formación si no tiene aprendices asociados.
     try {
         formacion_eliminar((string) ($_POST['ficha_forma'] ?? ''));
         $_SESSION['flash_ok'] = 'Formación eliminada.';

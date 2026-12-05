@@ -1,4 +1,5 @@
 <?php
+// Listado de aprendices que no tienen una asignación activa.
 $titulo = 'Aprendices sin beneficio activo';
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -7,6 +8,7 @@ require __DIR__ . '/../layouts/header.php';
     <a class="boton boton-secundario" href="index.php?ruta=reportes">Volver</a>
 </div>
 
+<!-- Informa si todos tienen beneficio o lista quienes no tienen uno activo. -->
 <?php if (empty($aprendices)): ?>
     <p class="vacio">Todos los aprendices tienen un beneficio activo.</p>
 <?php else: ?>
@@ -22,6 +24,7 @@ require __DIR__ . '/../layouts/header.php';
             </tr>
         </thead>
         <tbody>
+            <!-- Agrega una fila por aprendiz incluido en el reporte. -->
             <?php foreach ($aprendices as $aprendiz): ?>
                 <tr>
                     <td><?= e($aprendiz['documento']) ?></td>

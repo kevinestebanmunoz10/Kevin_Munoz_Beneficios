@@ -16,10 +16,12 @@ $titulo = 'Ingresar';
         <h1>Bienestar al Aprendiz</h1>
         <p class="subtitulo">Ingreso de aprendices</p>
 
+        <!-- Presenta el mensaje del intento de acceso anterior, si existe. -->
         <?php if (!empty($error)): ?>
             <div class="aviso aviso-error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
 
+        <!-- Envía las credenciales al controlador de inicio de sesión. -->
         <form class="formulario login-form" method="post" action="index.php?ruta=home/login">
             <?= csrf_campo() ?>
             <label>
@@ -33,6 +35,7 @@ $titulo = 'Ingresar';
             <button class="boton" type="submit">Ingresar</button>
         </form>
 
+        <!-- Explica cómo crear el primer registro cuando la base está vacía. -->
         <?php if (empty($usuarios)): ?>
             <div class="aviso aviso-info">
                 <p>No hay usuarios registrados. Para ingresar, crea primero una formación y luego el usuario aprendiz.</p>

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Consultas y operaciones de persistencia para postulaciones y sus estados.
+// Lista postulaciones con el aprendiz, beneficio, estado y posible asignación.
 function postulacion_all(): array
 {
     $pdo = (new database())->conectar();
@@ -20,6 +22,7 @@ function postulacion_all(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Recupera el detalle de una postulación y las relaciones asociadas.
 function postulacion_find(int $id): ?array
 {
     $pdo = (new database())->conectar();
@@ -45,6 +48,7 @@ function postulacion_find(int $id): ?array
     return $row ?: null;
 }
 
+// Obtiene las postulaciones que todavía requieren revisión.
 function postulacion_pendientes(): array
 {
     $pdo = (new database())->conectar();
@@ -62,6 +66,7 @@ function postulacion_pendientes(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Lista las postulaciones pertenecientes a un aprendiz.
 function postulacion_por_aprendiz(string $documento): array
 {
     $pdo = (new database())->conectar();
@@ -84,6 +89,7 @@ function postulacion_por_aprendiz(string $documento): array
     return $stmt->fetchAll();
 }
 
+// Registra una nueva solicitud y la deja en estado pendiente.
 function postulacion_crear(array $datos): int
 {
     $pdo = (new database())->conectar();
@@ -106,6 +112,7 @@ function postulacion_crear(array $datos): int
     return (int) $pdo->lastInsertId();
 }
 
+// Cambia el estado de una solicitud y registra quién y cuándo la revisó.
 function postulacion_actualizar_estado(int $id, string $estado, ?string $revisor): bool
 {
     $pdo = (new database())->conectar();
@@ -125,6 +132,7 @@ function postulacion_actualizar_estado(int $id, string $estado, ?string $revisor
     ]);
 }
 
+// Elimina una postulación usando su identificador.
 function postulacion_eliminar(int $id): bool
 {
     $pdo = (new database())->conectar();
@@ -134,6 +142,7 @@ function postulacion_eliminar(int $id): bool
     return $stmt->execute(['id' => $id]);
 }
 
+// Devuelve el catálogo de estados de postulación.
 function postulacion_estados(): array
 {
     $pdo = (new database())->conectar();
@@ -143,6 +152,7 @@ function postulacion_estados(): array
         ->fetchAll();
 }
 
+// Obtiene el ID de un estado o lo inserta si no existe.
 function postulacion_estado_id(string $nombre): int
 {
     $pdo = (new database())->conectar();
@@ -161,6 +171,7 @@ function postulacion_estado_id(string $nombre): int
     return (int) $pdo->lastInsertId();
 }
 
+// Comprueba si el aprendiz ya tiene una solicitud pendiente para ese beneficio.
 function postulacion_existe_pendiente(string $documento, int $idBeneficio): bool
 {
     $pdo = (new database())->conectar();

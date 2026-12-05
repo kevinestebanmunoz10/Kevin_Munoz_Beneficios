@@ -1,4 +1,5 @@
 <?php
+// Listado de postulaciones con acciones de revisión y seguimiento.
 $titulo = 'Postulaciones';
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -6,8 +7,10 @@ require __DIR__ . '/../layouts/header.php';
     <h1>Postulaciones</h1>
 </div>
 
+<!-- Indica cuántas postulaciones requieren revisión. -->
 <p class="subtitulo">Pendientes por revisar: <?= count($pendientes) ?></p>
 
+<!-- Muestra un aviso vacío o la tabla de postulaciones registradas. -->
 <?php if (empty($postulaciones)): ?>
     <p class="vacio">No hay postulaciones registradas.</p>
 <?php else: ?>
@@ -24,6 +27,7 @@ require __DIR__ . '/../layouts/header.php';
             </tr>
         </thead>
         <tbody>
+            <!-- Genera una fila por cada postulación consultada. -->
             <?php foreach ($postulaciones as $postulacion): ?>
                 <tr>
                     <td><?= e($postulacion['id_postulacion']) ?></td>

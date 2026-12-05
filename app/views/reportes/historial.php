@@ -1,4 +1,5 @@
 <?php
+// Historial de postulaciones y asignaciones, con filtro opcional por documento.
 $titulo = 'Historial de beneficios';
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -7,6 +8,7 @@ require __DIR__ . '/../layouts/header.php';
     <a class="boton boton-secundario" href="index.php?ruta=reportes">Volver</a>
 </div>
 
+<!-- Permite filtrar el historial por documento de aprendiz. -->
 <form class="formulario" method="get" action="index.php">
     <input type="hidden" name="ruta" value="reportes/historial">
     <label>
@@ -19,6 +21,7 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </form>
 
+<!-- Muestra el resultado vacío o la tabla con los registros encontrados. -->
 <?php if (empty($historial)): ?>
     <p class="vacio">No hay postulaciones registradas para el filtro seleccionado.</p>
 <?php else: ?>
@@ -35,6 +38,7 @@ require __DIR__ . '/../layouts/header.php';
             </tr>
         </thead>
         <tbody>
+            <!-- Recorre cada registro del historial para construir la tabla. -->
             <?php foreach ($historial as $registro): ?>
                 <tr>
                     <td><?= e($registro['id_postulacion']) ?></td>

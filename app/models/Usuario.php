@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Consultas y operaciones de persistencia para aprendices y roles.
+// Lista aprendices con información de su rol y formación.
 function usuario_all(): array
 {
     $pdo = (new database())->conectar();
@@ -15,6 +17,7 @@ function usuario_all(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Busca un aprendiz por documento e incluye los datos para autenticación.
 function usuario_find(string $documento): ?array
 {
     $pdo = (new database())->conectar();
@@ -34,6 +37,7 @@ function usuario_find(string $documento): ?array
     return $row ?: null;
 }
 
+// Busca un usuario por correo electrónico.
 function usuario_find_por_correo(string $correo): ?array
 {
     $pdo = (new database())->conectar();
@@ -45,6 +49,7 @@ function usuario_find_por_correo(string $correo): ?array
     return $row ?: null;
 }
 
+// Comprueba si el documento ya está registrado.
 function usuario_existe_documento(string $documento): bool
 {
     $pdo = (new database())->conectar();
@@ -55,6 +60,7 @@ function usuario_existe_documento(string $documento): bool
     return (bool) $stmt->fetchColumn();
 }
 
+// Comprueba si el correo ya está asociado a un usuario.
 function usuario_existe_correo(string $correo): bool
 {
     $pdo = (new database())->conectar();
@@ -65,6 +71,7 @@ function usuario_existe_correo(string $correo): bool
     return (bool) $stmt->fetchColumn();
 }
 
+// Inserta un aprendiz y relaciona su rol y ficha de formación.
 function usuario_crear(array $datos): void
 {
     $pdo = (new database())->conectar();
@@ -88,6 +95,7 @@ function usuario_crear(array $datos): void
     ]);
 }
 
+// Actualiza los datos de un aprendiz sin modificar su contraseña.
 function usuario_actualizar(string $documento, array $datos): bool
 {
     $pdo = (new database())->conectar();
@@ -114,6 +122,7 @@ function usuario_actualizar(string $documento, array $datos): bool
     ]);
 }
 
+// Actualiza los datos y, opcionalmente, la contraseña dentro de una transacción.
 function usuario_actualizar_completo(string $documento, array $datos, ?string $hash = null): bool
 {
     $pdo = (new database())->conectar();
@@ -157,6 +166,7 @@ function usuario_actualizar_completo(string $documento, array $datos, ?string $h
     }
 }
 
+// Guarda el hash de una contraseña nueva para el documento indicado.
 function usuario_actualizar_contrasena(string $documento, string $hash): bool
 {
     $pdo = (new database())->conectar();
@@ -166,6 +176,7 @@ function usuario_actualizar_contrasena(string $documento, string $hash): bool
     return $stmt->execute(['hash' => $hash, 'documento' => $documento]);
 }
 
+// Elimina un usuario; las relaciones existentes pueden impedir la operación.
 function usuario_eliminar(string $documento): bool
 {
     $pdo = (new database())->conectar();
@@ -175,6 +186,7 @@ function usuario_eliminar(string $documento): bool
     return $stmt->execute(['documento' => $documento]);
 }
 
+// Recupera los roles y crea el rol Aprendiz si la tabla aún está vacía.
 function usuario_roles(): array
 {
     $pdo = (new database())->conectar();
@@ -190,6 +202,7 @@ function usuario_roles(): array
     return $roles;
 }
 
+// Convierte el identificador o nombre de rol recibido en un ID válido.
 function usuario_resolver_rol($rol): int
 {
     $pdo = (new database())->conectar();

@@ -1,11 +1,14 @@
 <?php
+// Tabla de asignaciones con opción de finalizar las que siguen activas.
 $titulo = 'Asignaciones';
 require __DIR__ . '/../layouts/header.php';
 ?>
+<!-- Identifica el módulo de asignaciones. -->
 <div class="cabecera-seccion">
     <h1>Asignaciones</h1>
 </div>
 
+<!-- Muestra un aviso o la tabla con asignaciones encontradas. -->
 <?php if (empty($asignaciones)): ?>
     <p class="vacio">No hay asignaciones registradas.</p>
 <?php else: ?>
@@ -22,6 +25,7 @@ require __DIR__ . '/../layouts/header.php';
             </tr>
         </thead>
         <tbody>
+            <!-- Presenta cada asignación y sus acciones permitidas. -->
             <?php foreach ($asignaciones as $asignacion): ?>
                 <tr>
                     <td><?= e($asignacion['id_asignacion']) ?></td>

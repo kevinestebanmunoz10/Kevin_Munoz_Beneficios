@@ -1,4 +1,5 @@
 <?php
+// Cantidad de aprendices asociados a cada programa de formación.
 $titulo = 'Aprendices por programa';
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -7,6 +8,7 @@ require __DIR__ . '/../layouts/header.php';
     <a class="boton boton-secundario" href="index.php?ruta=reportes">Volver</a>
 </div>
 
+<!-- Muestra un aviso si no hay formaciones o los totales por programa. -->
 <?php if (empty($programas)): ?>
     <p class="vacio">No hay programas de formación registrados.</p>
 <?php else: ?>
@@ -19,6 +21,7 @@ require __DIR__ . '/../layouts/header.php';
             </tr>
         </thead>
         <tbody>
+            <!-- Imprime una fila por programa de formación. -->
             <?php foreach ($programas as $programa): ?>
                 <tr>
                     <td><?= e($programa['ficha_forma']) ?></td>

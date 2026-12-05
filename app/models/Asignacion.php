@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Consultas y operaciones de persistencia del ciclo de vida de asignaciones.
+// Recupera todas las asignaciones junto con los datos del aprendiz y beneficio.
 function asignacion_all(): array
 {
     $pdo = (new database())->conectar();
@@ -19,6 +21,7 @@ function asignacion_all(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Busca una asignación por su identificador y devuelve null si no existe.
 function asignacion_find(int $id): ?array
 {
     $pdo = (new database())->conectar();
@@ -38,6 +41,7 @@ function asignacion_find(int $id): ?array
     return $row ?: null;
 }
 
+// Obtiene la asignación activa más reciente de un aprendiz.
 function asignacion_activa_por_aprendiz(string $documento): ?array
 {
     $pdo = (new database())->conectar();
@@ -58,6 +62,7 @@ function asignacion_activa_por_aprendiz(string $documento): ?array
     return $row ?: null;
 }
 
+// Crea una asignación activa vinculada a una postulación aprobada.
 function asignacion_crear(int $idPostulacion, string $fechaInicio, ?string $fechaFin = null): int
 {
     $pdo = (new database())->conectar();
@@ -74,6 +79,7 @@ function asignacion_crear(int $idPostulacion, string $fechaInicio, ?string $fech
     return (int) $pdo->lastInsertId();
 }
 
+// Marca como finalizada una asignación que actualmente esté activa.
 function asignacion_finalizar(int $id, string $fechaFin): bool
 {
     $pdo = (new database())->conectar();
@@ -87,6 +93,7 @@ function asignacion_finalizar(int $id, string $fechaFin): bool
     return $stmt->execute(['id' => $id, 'fecha_fin' => $fechaFin]);
 }
 
+// Comprueba si una postulación ya generó una asignación.
 function asignacion_existe_por_postulacion(int $idPostulacion): bool
 {
     $pdo = (new database())->conectar();
@@ -97,6 +104,7 @@ function asignacion_existe_por_postulacion(int $idPostulacion): bool
     return (bool) $stmt->fetchColumn();
 }
 
+// Cuenta las asignaciones activas que consumen cupos de un beneficio.
 function asignacion_activa_por_beneficio(int $idBeneficio): int
 {
     $pdo = (new database())->conectar();

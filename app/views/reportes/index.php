@@ -1,4 +1,5 @@
 <?php
+// Resumen general y enlaces a los reportes detallados.
 $titulo = 'Reportes';
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -6,6 +7,7 @@ require __DIR__ . '/../layouts/header.php';
     <h1>Reportes del sistema</h1>
 </div>
 
+<!-- Enlaces a los reportes detallados disponibles. -->
 <div class="tarjetas">
     <a class="tarjeta" href="index.php?ruta=reportes/sin_beneficio">
         <h2>Aprendices sin beneficio activo</h2>
@@ -21,6 +23,7 @@ require __DIR__ . '/../layouts/header.php';
     </a>
 </div>
 
+<!-- Indicadores agregados que resumen los datos del sistema. -->
 <h2>Resumen general</h2>
 <table class="tabla">
     <tbody>

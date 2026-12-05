@@ -1,5 +1,7 @@
 <?php
 
+// Funciones para generar, incluir y validar tokens de protección CSRF.
+// Crea un token aleatorio por sesión o reutiliza el token ya existente.
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {
@@ -9,6 +11,7 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
+// Genera el campo oculto que acompaña a los formularios POST.
 function csrf_campo(): string
 {
     return '<input type="hidden" name="csrf_token" value="'
@@ -16,6 +19,7 @@ function csrf_campo(): string
         . '">';
 }
 
+// Compara de forma segura el token enviado con el token de la sesión.
 function csrf_validar(?string $token): bool
 {
     return is_string($token)

@@ -1,10 +1,12 @@
 <?php
+// Panel principal con accesos a los módulos disponibles.
 $titulo = 'Panel';
 require __DIR__ . '/../layouts/header.php';
 ?>
 <h1>Panel del aprendiz</h1>
 <p class="subtitulo">Bienestar al Aprendiz · Administración de formaciones, usuarios, beneficios y asignaciones.</p>
 
+<!-- Accesos directos a los módulos de gestión y consulta. -->
 <div class="tarjetas">
     <a class="tarjeta" href="index.php?ruta=formaciones">
         <h2>Formaciones</h2>

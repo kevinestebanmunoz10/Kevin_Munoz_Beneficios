@@ -1,3 +1,4 @@
+/* Variables de color compartidas por los componentes de la interfaz. */
 :root {
     --verde: #1f7a4d;
     --verde-oscuro: #165c3a;
@@ -8,6 +9,7 @@
     --amarillo: #f0f4e8;
 }
 
+/* Reglas globales y estructura base de la página. */
 * {
     box-sizing: border-box;
 }
@@ -93,6 +95,7 @@ h1 {
     margin-bottom: 18px;
 }
 
+/* Estilos de botones, avisos y tablas de datos. */
 .boton {
     display: inline-block;
     padding: 9px 16px;
@@ -198,6 +201,7 @@ h1 {
     border-bottom: none;
 }
 
+/* Distribución de acciones y controles de formulario. */
 .acciones {
     display: flex;
     flex-wrap: wrap;
@@ -252,6 +256,7 @@ h1 {
     align-items: center;
 }
 
+/* Secciones de contenido y tarjetas de navegación. */
 .seccion {
     margin-bottom: 30px;
 }
@@ -296,6 +301,7 @@ h1 {
     font-size: 0.9rem;
 }
 
+/* Presentación de detalles, estados vacíos y etiquetas. */
 .detalle {
     max-width: 680px;
     background: #fff;
@@ -334,6 +340,7 @@ h1 {
     color: #5b6b62;
 }
 
+/* Barra inferior y datos del usuario autenticado. */
 .pie {
     padding: 18px 0;
     background: #e7ece9;
@@ -359,6 +366,7 @@ h1 {
     text-decoration: none;
 }
 
+/* Portada pública y elementos de acceso al sistema. */
 .hero {
     background: linear-gradient(135deg, #eaf4ee, #ffffff);
     border: 1px solid var(--borde);
@@ -404,6 +412,7 @@ h1 {
     text-decoration: none;
 }
 
+/* Pantalla y contenedor del formulario de inicio de sesión. */
 .login-fondo {
     min-height: 100vh;
     display: flex;
@@ -444,6 +453,7 @@ h1 {
     margin-top: 8px;
 }
 
+/* Ajustes de visualización para pantallas pequeñas. */
 @media (max-width: 640px) {
     .tabla {
         display: block;

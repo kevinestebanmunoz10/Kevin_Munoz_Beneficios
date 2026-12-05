@@ -1,12 +1,15 @@
 <?php
+// Tabla de formaciones registradas con enlaces para crear, editar o eliminar.
 $titulo = 'Formaciones';
 require __DIR__ . '/../layouts/header.php';
 ?>
+<!-- Título del módulo y acceso a la creación de una formación. -->
 <div class="cabecera-seccion">
     <h1>Formaciones</h1>
     <a class="boton" href="index.php?ruta=formaciones/crear">Nueva formación</a>
 </div>
 
+<!-- Muestra el aviso vacío o la tabla de formaciones registradas. -->
 <?php if (empty($formaciones)): ?>
     <p class="vacio">No hay formaciones registradas.</p>
 <?php else: ?>
@@ -22,6 +25,7 @@ require __DIR__ . '/../layouts/header.php';
             </tr>
         </thead>
         <tbody>
+            <!-- Construye una fila por cada ficha de formación. -->
             <?php foreach ($formaciones as $formacion): ?>
                 <tr>
                     <td><?= e($formacion['ficha_forma']) ?></td>

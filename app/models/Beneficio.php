@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Consultas y operaciones de persistencia para beneficios y sus catálogos.
+// Recupera todos los beneficios y calcula los cupos que aún están disponibles.
 function beneficio_all(): array
 {
     $pdo = (new database())->conectar();
@@ -21,6 +23,7 @@ function beneficio_all(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Busca un beneficio por ID, incluyendo su tipo, estado y cupos disponibles.
 function beneficio_find(int $id): ?array
 {
     $pdo = (new database())->conectar();
@@ -45,6 +48,7 @@ function beneficio_find(int $id): ?array
     return $row ?: null;
 }
 
+// Lista beneficios disponibles que todavía tienen cupos.
 function beneficio_disponibles(): array
 {
     $pdo = (new database())->conectar();
@@ -67,6 +71,7 @@ function beneficio_disponibles(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Obtiene los beneficios que se pueden mostrar en el formulario de postulación.
 function beneficio_para_postular(): array
 {
     $pdo = (new database())->conectar();
@@ -89,6 +94,7 @@ function beneficio_para_postular(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Calcula los cupos restantes de un beneficio específico.
 function beneficio_cupos_disponibles(int $id): int
 {
     $pdo = (new database())->conectar();
@@ -109,6 +115,7 @@ function beneficio_cupos_disponibles(int $id): int
     return $valor === false ? 0 : (int) $valor;
 }
 
+// Detecta si ya existe un beneficio con los mismos datos principales.
 function beneficio_existe_duplicado(array $datos): bool
 {
     $pdo = (new database())->conectar();
@@ -138,6 +145,7 @@ function beneficio_existe_duplicado(array $datos): bool
     return (bool) $stmt->fetchColumn();
 }
 
+// Inserta un beneficio y devuelve el ID generado por la base de datos.
 function beneficio_crear(array $datos): int
 {
     $pdo = (new database())->conectar();
@@ -159,6 +167,7 @@ function beneficio_crear(array $datos): int
     return (int) $pdo->lastInsertId();
 }
 
+// Actualiza un beneficio y finaliza sus asignaciones si cambia a estado finalizado.
 function beneficio_actualizar(int $id, array $datos): bool
 {
     $pdo = (new database())->conectar();
@@ -209,6 +218,7 @@ function beneficio_actualizar(int $id, array $datos): bool
     }
 }
 
+// Elimina un beneficio identificado por su ID.
 function beneficio_eliminar(int $id): bool
 {
     $pdo = (new database())->conectar();
@@ -218,6 +228,7 @@ function beneficio_eliminar(int $id): bool
     return $stmt->execute(['id' => $id]);
 }
 
+// Recupera el catálogo de tipos de beneficio para los formularios.
 function beneficio_tipos(): array
 {
     $pdo = (new database())->conectar();
@@ -227,6 +238,7 @@ function beneficio_tipos(): array
         ->fetchAll();
 }
 
+// Recupera los estados disponibles y garantiza la existencia de "Finalizado".
 function beneficio_estados(): array
 {
     $pdo = (new database())->conectar();
@@ -244,6 +256,7 @@ function beneficio_estados(): array
         ->fetchAll();
 }
 
+// Busca el tipo por nombre o lo crea si todavía no está registrado.
 function beneficio_resolver_tipo(string $nombre): int
 {
     $pdo = (new database())->conectar();
@@ -262,6 +275,7 @@ function beneficio_resolver_tipo(string $nombre): int
     return (int) $pdo->lastInsertId();
 }
 
+// Busca el estado por nombre o lo crea si todavía no está registrado.
 function beneficio_resolver_estado(string $nombre): int
 {
     $pdo = (new database())->conectar();

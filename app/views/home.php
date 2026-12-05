@@ -8,6 +8,7 @@ require __DIR__ . '/layouts/header.php';
     <h1>Gestiona tus beneficios de bienestar en un solo lugar</h1>
     <p>Consulta los beneficios disponibles, postúlate, adjunta tus documentos y haz seguimiento a tus asignaciones como aprendiz.</p>
     <div class="hero-acciones">
+        <!-- Ofrece el panel a usuarios autenticados y el acceso al resto. -->
         <?php if (!empty($_SESSION['usuario'])): ?>
             <a class="boton" href="index.php?ruta=inicio">Ir al panel</a>
         <?php else: ?>
@@ -17,8 +18,10 @@ require __DIR__ . '/layouts/header.php';
     </div>
 </section>
 
+<!-- Área del formulario para enviar una nueva postulación. -->
 <section class="seccion" id="postulacion">
     <h2>Nueva postulación</h2>
+    <!-- Muestra los errores de validación devueltos por el controlador. -->
     <?php if (!empty($errores)): ?>
         <div class="aviso aviso-error">
             <ul>
@@ -28,9 +31,11 @@ require __DIR__ . '/layouts/header.php';
             </ul>
         </div>
     <?php endif; ?>
+    <!-- Inserta el formulario reutilizable de postulaciones. -->
     <?php require __DIR__ . '/postulaciones/_formulario.php'; ?>
 </section>
 
+<!-- Resume las acciones disponibles para el aprendiz. -->
 <section class="seccion" id="beneficios">
     <h2>¿Qué puedes hacer?</h2>
     <div class="tarjetas">

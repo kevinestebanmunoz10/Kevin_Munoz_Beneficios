@@ -3,20 +3,24 @@
 
 session_start();
 
+// Carga la configuración, la protección CSRF y las funciones de usuarios.
 require_once __DIR__ . '/app/config/database.php';
 require_once __DIR__ . '/app/config/security.php';
 require_once __DIR__ . '/app/models/Usuario.php';
 
+// Obtiene la ruta solicitada y usa el inicio como ruta predeterminada.
 $ruta = trim($_GET['ruta'] ?? '');
 
 if ($ruta === '') {
     $ruta = 'home';
 }
 
+// Separa la ruta en el nombre del módulo y la acción que se ejecutará.
 $partes = explode('/', $ruta);
 $modulo = $partes[0] !== '' ? $partes[0] : 'home';
 $accion = $partes[1] ?? 'index';
 
+// Rechaza formularios POST sin un token CSRF válido.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_validar($_POST['csrf_token'] ?? null)) {
     if ($modulo === 'home' && $accion === 'login') {
         $_SESSION['login_error'] = 'La sesión expiró. Intenta iniciar sesión nuevamente.';
@@ -28,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_validar($_POST['csrf_token'] 
     exit;
 }
 
-// Módulos disponibles con sus acciones permitidas
+// Relaciona cada módulo con su controlador, prefijo de funciones y acciones válidas.
 $modulos = [
     'home' => [
         'archivo'  => 'HomeController.php',
@@ -67,11 +71,13 @@ $modulos = [
     ],
 ];
 
-// Rutas públicas sin sesión: login, alta inicial y registro de postulaciones
+// Permite ciertas rutas públicas y exige sesión para acceder a las demás.
 if (empty($_SESSION['usuario']) && $modulo !== 'home') {
+    // El registro de postulaciones permanece abierto desde el formulario público.
     $esPublica = ($modulo === 'postulaciones' && $accion === 'guardar');
 
     if (!$esPublica) {
+        // Durante la instalación se permite crear la primera formación y el primer usuario.
         $sinUsuarios = usuario_all() === [];
 
         $esBootstrap = $sinUsuarios && (
@@ -86,12 +92,14 @@ if (empty($_SESSION['usuario']) && $modulo !== 'home') {
     }
 }
 
+// Mantiene la ruta alternativa del panel y termina su despacho aquí.
 if ($modulo === 'inicio') {
     require_once __DIR__ . '/app/controllers/HomeController.php';
     home_panel();
     exit;
 }
 
+// Muestra una página 404 cuando el módulo no está registrado.
 if (!isset($modulos[$modulo])) {
     http_response_code(404);
     $titulo = 'Página no encontrada';
@@ -101,11 +109,13 @@ if (!isset($modulos[$modulo])) {
     exit;
 }
 
+// Carga el controlador correspondiente y construye el nombre de la función destino.
 $config = $modulos[$modulo];
 require_once __DIR__ . '/app/controllers/' . $config['archivo'];
 
 $funcion = $config['prefijo'] . '_' . $accion;
 
+// Comprueba que la acción esté autorizada y exista antes de ejecutarla.
 if (!in_array($accion, $config['acciones'], true) || !function_exists($funcion)) {
     http_response_code(404);
     $titulo = 'Página no encontrada';

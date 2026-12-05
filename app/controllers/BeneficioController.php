@@ -11,26 +11,32 @@ require_once __DIR__ . '/../models/Beneficio.php';
 // Valida los datos editables de un beneficio
 function beneficios_validar(array $datos): array
 {
+    // Acumula los errores para mostrarlos juntos en el formulario.
     $errores = [];
 
+    // Comprueba que se haya seleccionado el tipo de beneficio.
     if ($datos['tipo_beneficio'] === '') {
         $errores[] = 'El tipo de beneficio es obligatorio.';
     }
 
+    // Comprueba que se haya seleccionado el estado del beneficio.
     if ($datos['estado_beneficio'] === '') {
         $errores[] = 'El estado del beneficio es obligatorio.';
     }
 
+    // Valida que los cupos sean un entero igual o mayor que cero.
     if ($datos['cupos_benef'] === '' || !ctype_digit((string) $datos['cupos_benef'])) {
         $errores[] = 'Los cupos deben ser un número entero.';
     } elseif ((int) $datos['cupos_benef'] < 0) {
         $errores[] = 'Los cupos no pueden ser negativos.';
     }
 
+    // Acepta el valor opcional solo cuando tiene formato numérico.
     if ($datos['valor_bene'] !== '' && !is_numeric($datos['valor_bene'])) {
         $errores[] = 'El valor debe ser numérico.';
     }
 
+    // Comprueba que la fecha exista y respete el formato ISO esperado.
     $fechaFin = $datos['fecha_fin'] ?? '';
     $fecha = DateTime::createFromFormat('Y-m-d', (string) $fechaFin);
 
@@ -45,23 +51,28 @@ function beneficios_validar(array $datos): array
 
 function beneficios_index()
 {
+    // Carga el listado de beneficios para su consulta y gestión.
     $beneficios = beneficio_all();
     require __DIR__ . '/../views/beneficios/index.php';
 }
 
 function beneficios_importar()
 {
+    // Presenta el formulario de carga masiva de beneficios.
     require __DIR__ . '/../views/beneficios/importar.php';
 }
 
 function beneficios_procesar_importacion()
 {
+    // Verifica el archivo CSV y procesa cada beneficio de forma independiente.
+    // Rechaza la solicitud si no se cargó un archivo correctamente.
     if (!isset($_FILES['archivo']) || $_FILES['archivo']['error'] !== UPLOAD_ERR_OK) {
         $_SESSION['flash_error'] = 'Debes seleccionar un archivo CSV válido.';
         header('Location: index.php?ruta=beneficios/importar');
         exit;
     }
 
+    // Limita la importación a extensiones CSV o TXT.
     $extension = strtolower(pathinfo($_FILES['archivo']['name'], PATHINFO_EXTENSION));
     if (!in_array($extension, ['csv', 'txt'], true)) {
         $_SESSION['flash_error'] = 'El archivo debe ser .csv o .txt';
@@ -69,6 +80,7 @@ function beneficios_procesar_importacion()
         exit;
     }
 
+    // Abre el archivo para leer sus filas como datos CSV.
     $handle = fopen($_FILES['archivo']['tmp_name'], 'r');
     if ($handle === false) {
         $_SESSION['flash_error'] = 'No se pudo abrir el archivo.';
@@ -76,6 +88,7 @@ function beneficios_procesar_importacion()
         exit;
     }
 
+    // Normaliza los encabezados y comprueba las columnas mínimas necesarias.
     $cabecera = fgetcsv($handle);
     $cabecera = array_map(fn($c) => strtolower(trim((string) $c)), $cabecera ?: []);
 
@@ -89,17 +102,21 @@ function beneficios_procesar_importacion()
         exit;
     }
 
+    // Inicializa el recuento y la colección de errores por fila.
     $creados = 0;
     $errores = [];
     $fila = 1;
 
     while (($datos = fgetcsv($handle)) !== false) {
+        // Incrementa el número de fila para identificar errores del archivo.
         $fila++;
 
+        // Omite las filas vacías del CSV.
         if (count($datos) === 1 && trim((string) $datos[0]) === '') {
             continue;
         }
 
+        // Alinea cada campo de la fila con el nombre de su columna.
         $datos = array_pad($datos, count($cabecera), '');
         $registro = array_combine($cabecera, $datos);
 
@@ -112,10 +129,12 @@ function beneficios_procesar_importacion()
             'fecha_fin'        => trim((string) ($registro['fecha_fin'] ?? '')),
         ];
 
+        // Asigna un estado predeterminado cuando la columna está vacía.
         if ($beneficio['estado_beneficio'] === '') {
             $beneficio['estado_beneficio'] = 'Disponible';
         }
 
+        // Omite filas no válidas o repetidas y conserva su motivo en el resumen.
         $erroresFila = beneficios_validar($beneficio);
         if (!empty($erroresFila)) {
             $errores[] = "Fila $fila: " . implode(' ', $erroresFila);
@@ -126,6 +145,7 @@ function beneficios_procesar_importacion()
             continue;
         }
 
+        // Inserta los datos de la fila y registra fallos sin detener la importación.
         try {
             beneficio_crear($beneficio);
             $creados++;
@@ -144,6 +164,7 @@ function beneficios_procesar_importacion()
 
 function beneficios_editar()
 {
+    // Busca el beneficio y prepara los valores iniciales del formulario.
     $beneficio = beneficio_find((int) ($_GET['id'] ?? 0));
 
     if ($beneficio === null) {
@@ -170,6 +191,7 @@ function beneficios_editar()
 
 function beneficios_actualizar()
 {
+    // Valida los cambios antes de actualizar el beneficio en la base de datos.
     $id = (int) ($_POST['id_benef'] ?? 0);
     $beneficio = beneficio_find($id);
 
@@ -188,6 +210,7 @@ function beneficios_actualizar()
         'fecha_fin'        => trim($_POST['fecha_fin'] ?? ''),
     ];
 
+    // Verifica todos los campos antes de intentar guardar los cambios.
     $errores = beneficios_validar($valores);
 
     if (empty($errores)) {
@@ -209,6 +232,7 @@ function beneficios_actualizar()
 
 function beneficios_eliminar()
 {
+    // Elimina el beneficio y comunica si existen registros relacionados.
     try {
         beneficio_eliminar((int) ($_POST['id_benef'] ?? 0));
         $_SESSION['flash_ok'] = 'Beneficio eliminado.';

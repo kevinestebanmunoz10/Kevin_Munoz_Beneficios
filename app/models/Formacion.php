@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Consultas y operaciones de persistencia para programas de formación.
+// Lista las formaciones junto con la jornada y el ambiente asociados.
 function formacion_all(): array
 {
     $pdo = (new database())->conectar();
@@ -15,6 +17,7 @@ function formacion_all(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Busca una formación por ficha y devuelve null cuando no existe.
 function formacion_find(string $ficha): ?array
 {
     $pdo = (new database())->conectar();
@@ -33,6 +36,7 @@ function formacion_find(string $ficha): ?array
     return $row ?: null;
 }
 
+// Devuelve los nombres de jornadas ordenados alfabéticamente.
 function formacion_jornadas(): array
 {
     $pdo = (new database())->conectar();
@@ -42,6 +46,7 @@ function formacion_jornadas(): array
         ->fetchAll(PDO::FETCH_COLUMN);
 }
 
+// Devuelve los nombres de ambientes ordenados alfabéticamente.
 function formacion_ambientes(): array
 {
     $pdo = (new database())->conectar();
@@ -51,6 +56,7 @@ function formacion_ambientes(): array
         ->fetchAll(PDO::FETCH_COLUMN);
 }
 
+// Resuelve el ID de una jornada y la registra si aún no existe.
 function formacion_resolver_jornada(string $nombre): int
 {
     $pdo = (new database())->conectar();
@@ -69,6 +75,7 @@ function formacion_resolver_jornada(string $nombre): int
     return (int) $pdo->lastInsertId();
 }
 
+// Resuelve el ID de un ambiente y lo registra si aún no existe.
 function formacion_resolver_ambiente(string $nombre): int
 {
     $pdo = (new database())->conectar();
@@ -87,6 +94,7 @@ function formacion_resolver_ambiente(string $nombre): int
     return (int) $pdo->lastInsertId();
 }
 
+// Inserta una formación y devuelve su ficha generada/registrada.
 function formacion_crear(array $datos): int
 {
     $pdo = (new database())->conectar();
@@ -105,6 +113,7 @@ function formacion_crear(array $datos): int
     return (int) $pdo->lastInsertId();
 }
 
+// Actualiza los datos descriptivos y catálogos asociados a una ficha.
 function formacion_actualizar(string $ficha, array $datos): bool
 {
     $pdo = (new database())->conectar();
@@ -127,6 +136,7 @@ function formacion_actualizar(string $ficha, array $datos): bool
     ]);
 }
 
+// Elimina una formación por ficha; la base de datos protege sus relaciones.
 function formacion_eliminar(string $ficha): bool
 {
     $pdo = (new database())->conectar();

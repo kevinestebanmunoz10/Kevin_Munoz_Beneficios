@@ -1,0 +1,1 @@
+<?php // Vista antigua conservada como archivo vacío para mantener compatibilidad. ?>

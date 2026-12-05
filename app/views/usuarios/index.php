@@ -1,12 +1,15 @@
 <?php
+// Tabla de aprendices registrados y resumen de la última importación.
 $titulo = 'Usuarios';
 require __DIR__ . '/../layouts/header.php';
 
 if (!empty($_SESSION['import_resumen'])) {
+    // Recupera y elimina de sesión el último resumen de importación.
     $resumen = $_SESSION['import_resumen'];
     unset($_SESSION['import_resumen']);
 }
 ?>
+<!-- Título del módulo y acciones de alta e importación. -->
 <div class="cabecera-seccion">
     <h1>Usuarios</h1>
     <div class="acciones">
@@ -15,6 +18,7 @@ if (!empty($_SESSION['import_resumen'])) {
     </div>
 </div>
 
+<!-- Resume los registros creados y los errores de la carga masiva. -->
 <?php if (!empty($resumen)): ?>
     <div class="aviso aviso-info">
         <p>Registros creados: <?= (int) $resumen['creados'] ?></p>
@@ -28,6 +32,7 @@ if (!empty($_SESSION['import_resumen'])) {
     </div>
 <?php endif; ?>
 
+<!-- Muestra el aviso vacío o la tabla de aprendices disponibles. -->
 <?php if (empty($usuarios)): ?>
     <p class="vacio">No hay usuarios registrados.</p>
 <?php else: ?>
@@ -45,6 +50,7 @@ if (!empty($_SESSION['import_resumen'])) {
             </tr>
         </thead>
         <tbody>
+            <!-- Construye una fila con los datos y acciones de cada aprendiz. -->
             <?php foreach ($usuarios as $usuario): ?>
                 <tr>
                     <td><?= e($usuario['documento']) ?></td>

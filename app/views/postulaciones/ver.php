@@ -1,4 +1,5 @@
 <?php
+// Detalle de una postulación, su soporte y la asignación relacionada.
 $titulo = 'Detalle de postulación';
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -7,6 +8,7 @@ require __DIR__ . '/../layouts/header.php';
     <a class="boton boton-secundario" href="index.php?ruta=postulaciones">Volver</a>
 </div>
 
+<!-- Presenta los datos principales y el estado de la solicitud. -->
 <dl class="detalle">
     <dt>Aprendiz</dt>
     <dd><?= e($postulacion['nombres_aprendiz']) ?> (<?= e($postulacion['documento']) ?>)</dd>
@@ -46,6 +48,7 @@ require __DIR__ . '/../layouts/header.php';
     </dd>
 </dl>
 
+<!-- Solo ofrece acciones de revisión mientras la solicitud está pendiente. -->
 <?php if ($postulacion['estado_solicitud'] === 'Pendiente'): ?>
     <div class="acciones-formulario">
         <form method="post" action="index.php?ruta=postulaciones/aprobar">

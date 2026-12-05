@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+// Consultas agregadas que alimentan los reportes del sistema.
+// Cuenta aprendices, formaciones, beneficios, postulaciones y asignaciones.
 function reporte_resumen(): array
 {
     $pdo = (new database())->conectar();
@@ -19,6 +21,7 @@ function reporte_resumen(): array
     ];
 }
 
+// Lista aprendices que no tienen una asignación activa.
 function reporte_aprendices_sin_beneficio_activo(): array
 {
     $pdo = (new database())->conectar();
@@ -40,6 +43,7 @@ function reporte_aprendices_sin_beneficio_activo(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Agrupa el total de aprendices por programa de formación.
 function reporte_aprendices_por_programa(): array
 {
     $pdo = (new database())->conectar();
@@ -53,6 +57,7 @@ function reporte_aprendices_por_programa(): array
     return $pdo->query($sql)->fetchAll();
 }
 
+// Devuelve el historial completo o limitado a un documento específico.
 function reporte_historial_beneficios(?string $documento = null): array
 {
     $pdo = (new database())->conectar();

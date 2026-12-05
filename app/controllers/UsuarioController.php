@@ -18,6 +18,7 @@ function usuarios_estados(): array
 // Normaliza el texto del estado académico
 function usuarios_normalizar_estado(string $estado): string
 {
+    // Normaliza acentos y mayúsculas para aceptar variantes de CSV.
     $texto = mb_strtolower(trim($estado));
     $texto = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $texto);
 
@@ -37,14 +38,17 @@ function usuarios_normalizar_estado(string $estado): string
 // Valida los datos del formulario
 function usuarios_validar(array $datos, bool $esEdicion = false): array
 {
+    // Acumula los problemas detectados para devolverlos juntos al formulario.
     $errores = [];
 
+    // Comprueba que el documento no esté vacío ni duplicado.
     if ($datos['documento'] === '') {
         $errores[] = 'El documento es obligatorio.';
     } elseif (!$esEdicion && usuario_existe_documento($datos['documento'])) {
         $errores[] = 'Ya existe un usuario con ese documento.';
     }
 
+    // Revisa el nombre, el formato del correo y que este no pertenezca a otra persona.
     if ($datos['nombres_aprendiz'] === '') {
         $errores[] = 'El nombre es obligatorio.';
     }
@@ -58,6 +62,7 @@ function usuarios_validar(array $datos, bool $esEdicion = false): array
         }
     }
 
+    // Acepta solo estados académicos definidos y fichas existentes.
     if (!in_array($datos['estado_apre'], usuarios_estados(), true)) {
         $errores[] = 'El estado académico no es válido.';
     }
@@ -66,6 +71,7 @@ function usuarios_validar(array $datos, bool $esEdicion = false): array
         $errores[] = 'La ficha de formación no existe.';
     }
 
+    // En un alta nueva, exige una contraseña de longitud mínima.
     if (!$esEdicion && mb_strlen($datos['contrasena']) < 6) {
         $errores[] = 'La contraseña debe tener al menos 6 caracteres.';
     }
@@ -75,12 +81,14 @@ function usuarios_validar(array $datos, bool $esEdicion = false): array
 
 function usuarios_index()
 {
+    // Carga el listado de aprendices registrados.
     $usuarios = usuario_all();
     require __DIR__ . '/../views/usuarios/index.php';
 }
 
 function usuarios_crear()
 {
+    // Prepara los valores iniciales y opciones del formulario de usuario.
     $modo = 'crear';
     $valores = [
         'documento'        => '',
@@ -102,6 +110,7 @@ function usuarios_crear()
 
 function usuarios_guardar()
 {
+    // Valida los datos y registra el nuevo aprendiz con contraseña cifrada.
     $valores = [
         'documento'        => trim($_POST['documento'] ?? ''),
         'nombres_aprendiz' => trim($_POST['nombres_aprendiz'] ?? ''),
@@ -113,6 +122,7 @@ function usuarios_guardar()
         'contrasena'       => (string) ($_POST['contrasena'] ?? ''),
     ];
 
+    // Valida los datos antes de cifrar la contraseña y guardar el usuario.
     $errores = usuarios_validar($valores, false);
 
     if (empty($errores)) {
@@ -137,6 +147,7 @@ function usuarios_guardar()
 
 function usuarios_editar()
 {
+    // Busca el aprendiz y prepara sus datos para el formulario de edición.
     $usuario = usuario_find((string) ($_GET['documento'] ?? ''));
 
     if ($usuario === null) {
@@ -158,6 +169,7 @@ function usuarios_editar()
 
 function usuarios_actualizar()
 {
+    // Actualiza los datos del aprendiz y cambia la contraseña solo si se envió.
     $documento = trim($_POST['documento'] ?? '');
     $usuario = usuario_find($documento);
 
@@ -178,6 +190,7 @@ function usuarios_actualizar()
         'contrasena'       => (string) ($_POST['contrasena'] ?? ''),
     ];
 
+    // Valida los campos editables; la contraseña se comprueba por separado si se envía.
     $errores = usuarios_validar($valores, true);
 
     if (empty($errores) && $valores['contrasena'] !== '' && mb_strlen($valores['contrasena']) < 6) {
@@ -210,6 +223,7 @@ function usuarios_actualizar()
 
 function usuarios_eliminar()
 {
+    // Elimina al aprendiz si no tiene postulaciones relacionadas.
     try {
         usuario_eliminar((string) ($_POST['documento'] ?? ''));
         $_SESSION['flash_ok'] = 'Usuario eliminado.';
@@ -223,17 +237,21 @@ function usuarios_eliminar()
 
 function usuarios_importar()
 {
+    // Presenta las instrucciones y el formulario de importación CSV.
     require __DIR__ . '/../views/usuarios/importar.php';
 }
 
 function usuarios_procesar_importacion()
 {
+    // Valida las columnas y procesa los aprendices incluidos en el archivo.
+    // Confirma que el archivo se haya recibido sin errores de carga.
     if (!isset($_FILES['archivo']) || $_FILES['archivo']['error'] !== UPLOAD_ERR_OK) {
         $_SESSION['flash_error'] = 'Debes seleccionar un archivo CSV válido.';
         header('Location: index.php?ruta=usuarios/importar');
         exit;
     }
 
+    // Acepta únicamente archivos CSV o TXT.
     $extension = strtolower(pathinfo($_FILES['archivo']['name'], PATHINFO_EXTENSION));
     if (!in_array($extension, ['csv', 'txt'], true)) {
         $_SESSION['flash_error'] = 'El archivo debe ser .csv o .txt';
@@ -241,6 +259,7 @@ function usuarios_procesar_importacion()
         exit;
     }
 
+    // Abre el archivo y valida que incluya las columnas requeridas.
     $handle = fopen($_FILES['archivo']['tmp_name'], 'r');
     if ($handle === false) {
         $_SESSION['flash_error'] = 'No se pudo abrir el archivo.';
@@ -261,17 +280,20 @@ function usuarios_procesar_importacion()
         exit;
     }
 
+    // Inicializa el resumen y el contador usado para reportar filas.
     $creados = 0;
     $errores = [];
     $fila = 1;
 
     while (($datos = fgetcsv($handle)) !== false) {
+        // Cuenta la fila actual y omite registros vacíos.
         $fila++;
 
         if (count($datos) === 1 && trim((string) $datos[0]) === '') {
             continue;
         }
 
+        // Ajusta la cantidad de campos y crea un mapa columna-valor.
         $datos = array_pad($datos, count($cabecera), '');
         $registro = array_combine($cabecera, $datos);
 
@@ -282,8 +304,10 @@ function usuarios_procesar_importacion()
         $rol = 'Aprendiz';
         $estado = usuarios_normalizar_estado((string) ($registro['estado_apre'] ?? ''));
         $ficha = trim((string) ($registro['ficha'] ?? ''));
+        // Usa el documento como contraseña inicial si el CSV no especifica una.
         $contrasena = trim((string) ($registro['contrasena'] ?? '')) ?: $documento;
 
+        // Comprueba datos obligatorios, duplicados y la existencia de la ficha.
         if ($documento === '' || $nombres === '' || $correo === '' || $ficha === '') {
             $errores[] = "Fila $fila: faltan datos obligatorios.";
             continue;
@@ -313,6 +337,7 @@ function usuarios_procesar_importacion()
             continue;
         }
 
+        // Cifra la contraseña antes de insertar cada aprendiz.
         try {
             usuario_crear([
                 'documento'        => $documento,

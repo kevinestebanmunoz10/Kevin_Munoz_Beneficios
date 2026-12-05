@@ -1,21 +1,26 @@
 <?php
+// Lista beneficios, muestra el resumen de importación y ofrece acciones de gestión.
 $titulo = 'Beneficios';
 require __DIR__ . '/../layouts/header.php';
 
 if (!empty($_SESSION['import_resumen'])) {
+    // Recupera y consume el resultado de la carga masiva anterior.
     $resumen = $_SESSION['import_resumen'];
     unset($_SESSION['import_resumen']);
 }
 ?>
+<!-- Cabecera del listado y acceso a la importación CSV. -->
 <div class="cabecera-seccion">
     <h1>Beneficios</h1>
     <a class="boton" href="index.php?ruta=beneficios/importar">Importar CSV</a>
 </div>
 
+<!-- Muestra el total importado y los errores encontrados por fila. -->
 <?php if (!empty($resumen)): ?>
     <div class="aviso aviso-info">
         <p>Registros creados: <?= (int) $resumen['creados'] ?></p>
         <?php if (!empty($resumen['errores'])): ?>
+            <!-- Detalla los errores de importación para permitir su corrección. -->
             <ul>
                 <?php foreach ($resumen['errores'] as $error): ?>
                     <li><?= e($error) ?></li>
@@ -25,6 +30,7 @@ if (!empty($_SESSION['import_resumen'])) {
     </div>
 <?php endif; ?>
 
+<!-- Alterna entre el mensaje vacío y la tabla de beneficios. -->
 <?php if (empty($beneficios)): ?>
     <p class="vacio">No hay beneficios registrados.</p>
 <?php else: ?>
@@ -43,6 +49,7 @@ if (!empty($_SESSION['import_resumen'])) {
             </tr>
         </thead>
         <tbody>
+            <!-- Renderiza los datos y acciones de cada beneficio. -->
             <?php foreach ($beneficios as $beneficio): ?>
                 <tr>
                     <td><?= e($beneficio['id_benef']) ?></td>
