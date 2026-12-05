@@ -125,4 +125,5 @@ if (!in_array($accion, $config['acciones'], true) || !function_exists($funcion))
     exit;
 }
 
+$funcion();
 

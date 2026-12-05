@@ -25,7 +25,7 @@ $titulo = $titulo ?? 'Gestión de Beneficios';
     <!-- Muestra el título de la vista y el nombre del sistema en la pestaña. -->
     <title><?= e($titulo) ?> | Bienestar al Aprendiz</title>
     <!-- Carga la hoja de estilos común del sistema. -->
-    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/estilos.css?v=<?= filemtime(__DIR__ . '/../../../css/estilos.css') ?>">
 <!-- Cierra la sección de metadatos. -->
 </head>
 <!-- Inicia el contenido visible de la página. -->

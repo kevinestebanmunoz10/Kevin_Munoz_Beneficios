@@ -366,6 +366,10 @@ h1 {
     text-decoration: none;
 }
 
+.usuario a.boton-claro {
+    color: var(--verde-oscuro);
+}
+
 /* Portada pública y elementos de acceso al sistema. */
 .hero {
     background: linear-gradient(135deg, #eaf4ee, #ffffff);
